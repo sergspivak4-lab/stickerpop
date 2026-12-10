@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sticker Pop</title>
+<meta name="claude:search" content="Sticker Pop is an English sticker-naming game with a start menu and a coin shop. Name emoji stickers in ten rounds, earn 5 coins per correct answer, spend 50 coins on letter hints, and buy backgrounds, sticker frames, shapes and hint packs in the shop. Streaks add bonus coins, a daily gift gives 20 coins, and an album tracks collected stickers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#dff0ff;--ink:#182247;--muted:#5a6a94;--accent:#e6357a;--on:#fff;--card:#fff;--field:#fff;--line:#b9cbea;--ok:#1f9d62;--bad:#d8453b;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151a33;--ink:#eaeeff;--muted:#9aa6d4;--accent:#ff5c9c;--on:#151a33;--card:#f4f6ff;--field:#1f2648;--line:#343e6e;--ok:#4fd197;--bad:#ff7a70;
+}}
+:root[data-theme="dark"]{--bg:#151a33;--ink:#eaeeff;--muted:#9aa6d4;--accent:#ff5c9c;--on:#151a33;--card:#f4f6ff;--field:#1f2648;--line:#343e6e;--ok:#4fd197;--bad:#ff7a70}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{min-height:100%;background:var(--bg) fixed;color:var(--ink);font-family:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px 14px 28px}
+.screen{display:flex;flex-direction:column;align-items:center;width:100%;max-width:460px;margin:0 auto}
+h1{margin:0;font-weight:800;font-size:clamp(34px,10vw,46px);color:var(--accent)}
+h2{margin:20px 0 8px;font-size:18px;font-weight:700;align-self:flex-start}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pill{padding:4px 14px;border-radius:999px;background:var(--field);border:2px solid var(--line);font-weight:700;font-size:17px}
+.bar{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px}
+.ghost{background:transparent;border:2px solid var(--line);padding:8px 14px;font-size:15px}
+.big{background:var(--accent);color:var(--on);padding:15px 0;font-size:22px;width:min(280px,80vw)}
+.big.alt{background:var(--field);color:var(--ink);border:2px solid var(--line)}
+.stk{border-radius:var(--rad,34%);background:var(--card);border:10px solid var(--frame,#fff);box-shadow:var(--glow,0 0 0 2px rgba(24,34,71,.12)),0 10px 22px rgba(24,34,71,.28);display:flex;align-items:center;justify-content:center;line-height:1;user-select:none}
+#stage{width:min(300px,78vw);height:min(300px,78vw);display:flex;align-items:center;justify-content:center;margin:12px 0 8px}
+#stage #sticker{width:88%;height:88%;font-size:min(150px,38vw)}
+#msticker{width:min(230px,60vw);height:min(230px,60vw);font-size:min(120px,31vw);margin:26px 0 30px}
+.stk.slap{animation:slap .45s cubic-bezier(.2,1.4,.4,1)}
+.stk.out{animation:out .25s ease-in forwards}
+@keyframes slap{0%{transform:scale(2.2) rotate(var(--r));opacity:0}100%{transform:scale(1) rotate(var(--r));opacity:1}}
+@keyframes out{to{transform:translateY(-40px) scale(.8) rotate(var(--r));opacity:0}}
+#top{margin:2px 0 0;color:var(--muted);font-size:15px}
+#blanks{font-weight:700;font-size:clamp(22px,6.5vw,30px);letter-spacing:.14em;min-height:40px;text-align:center;word-break:break-word;margin-bottom:6px}
+#row{display:flex;gap:8px;width:min(400px,100%)}
+#ans{flex:1;min-width:0;font:inherit;font-weight:500;font-size:19px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink)}
+#ans.shake{animation:shake .35s;border-color:var(--bad)}
+@keyframes shake{25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+#go{background:var(--accent);color:var(--on);padding:0 18px;font-size:17px}
+#aux{display:flex;gap:10px;margin-top:10px;justify-content:center}
+#msg,#smsg{min-height:30px;margin-top:10px;font-weight:600;font-size:17px;text-align:center}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+#end{display:none;flex-direction:column;align-items:center;gap:12px;margin-top:6px;text-align:center}
+#end b{font-size:30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.item{background:var(--field);border:2px solid var(--line);border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.item.eq{border-color:var(--accent)}
+.sw{width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid rgba(128,128,128,.35)}
+.item .n{font-weight:700;font-size:15px}
+.item .s{color:var(--muted);font-size:13px;min-height:16px}
+.item button{background:var(--accent);color:var(--on);padding:8px 0;width:100%;font-size:15px}
+.item button.own{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.item button.dim{opacity:.55}
+.cell{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;line-height:1;background:var(--field);border:2px solid var(--line);border-radius:14px;padding:2px}
+.cell small{font-size:10px;font-weight:500;line-height:1.1;margin-top:3px;color:var(--muted);text-align:center}
+.cell.lock{color:var(--muted);font-size:22px;opacity:.55}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="menu" class="screen">
+  <div class="bar" style="justify-content:center"><span class="pill">🪙 <span class="cn">0</span></span></div>
+  <div id="msticker" class="stk"></div>
+  <h1>Sticker Pop</h1>
+  <p style="color:var(--muted);margin:4px 0 26px">Name the sticker, earn coins</p>
+  <button class="big" id="bplay">Play</button>
+  <button class="big alt" id="bshop" style="margin-top:12px">Shop</button>
+  <button class="big alt" id="balbum" style="margin-top:12px">Album</button>
+  <button class="big alt" id="bdaily" style="margin-top:12px;font-size:18px">🎁 Daily gift · +20 🪙</button>
+</div>
+
+<div id="game" class="screen" hidden>
+  <div class="bar"><button class="ghost" id="gmenu">Menu</button><span class="pill">🪙 <span class="cn">0</span></span></div>
+  <p id="top"></p>
+  <div id="stage"><div id="sticker" class="stk" aria-label="Sticker"></div></div>
+  <div id="blanks" aria-live="polite"></div>
+  <div id="play">
+    <div id="row"><input id="ans" type="text" placeholder="What is it?" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button id="go">Check</button></div>
+    <div id="aux"><button class="ghost" id="hint">Hint · 50 🪙</button><button class="ghost" id="skip">Skip</button></div>
+  </div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="end"><div>Final score<br><b id="fs"></b></div><div id="earned" style="color:var(--muted)"></div><button class="big" id="again">Play again</button><button class="big alt" id="emenu">Menu</button></div>
+</div>
+
+<div id="album" class="screen" hidden>
+  <div class="bar"><button class="ghost" id="amenu">Menu</button><span class="pill">🪙 <span class="cn">0</span></span></div>
+  <h1 style="font-size:32px">Album</h1>
+  <p id="aprog" style="color:var(--muted);margin:4px 0 12px"></p>
+  <div id="agrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%"></div>
+</div>
+
+<div id="shop" class="screen" hidden>
+  <div class="bar"><button class="ghost" id="smenu">Menu</button><span class="pill">🪙 <span class="cn">0</span></span></div>
+  <h1 style="font-size:32px">Shop</h1>
+  <div id="smsg" role="status" aria-live="polite"></div>
+  <div id="shopbody" style="width:100%"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ---------- save data ---------- */
+let S={coins:0,owned:{},eq:{bg:"bg0",frame:"fr0",shape:"sh0"},hints:0,album:{},daily:""};
+try{
+  const raw=localStorage.getItem("sp_save");
+  if(raw)S=Object.assign(S,JSON.parse(raw));
+  else S.coins=+localStorage.getItem("sp_coins")||0;
+}catch(e){}
+function save(){try{localStorage.setItem("sp_save",JSON.stringify(S))}catch(e){}document.querySelectorAll(".cn").forEach(n=>n.textContent=S.coins)}
+
+/* ---------- shop items ---------- */
+const th=(bg,ink,muted,line,field)=>({bg,ink,muted,line,field});
+const ITEMS=[
+ {id:"bg0",t:"bg",n:"Classic",p:0,v:null,sw:"linear-gradient(135deg,#dff0ff 50%,#151a33 50%)"},
+ {id:"bg1",t:"bg",n:"Sunset",p:60,v:th("linear-gradient(160deg,#ffd9a8,#ffa6c9)","#3a1840","#7a4a74","#e9a7c0","#ffffff"),sw:"linear-gradient(160deg,#ffd9a8,#ffa6c9)"},
+ {id:"bg2",t:"bg",n:"Mint",p:60,v:th("linear-gradient(160deg,#d3f8e6,#a9e7d0)","#0f3b30","#3f7466","#8fcfba","#ffffff"),sw:"linear-gradient(160deg,#d3f8e6,#a9e7d0)"},
+ {id:"bg3",t:"bg",n:"Midnight",p:80,v:th("linear-gradient(160deg,#0e1330,#2a1b5c)","#eaeeff","#a9a3dd","#4b4590","#1a1e46"),sw:"linear-gradient(160deg,#0e1330,#2a1b5c)"},
+ {id:"fr0",t:"frame",n:"White",p:0,v:{c:"#fff",g:""},sw:"#fff"},
+ {id:"fr1",t:"frame",n:"Gold",p:100,v:{c:"#f2b705",g:"0 0 0 3px #b88400"},sw:"#f2b705"},
+ {id:"fr2",t:"frame",n:"Hot pink",p:100,v:{c:"#ff3d8b",g:"0 0 0 3px #b3185e"},sw:"#ff3d8b"},
+ {id:"fr3",t:"frame",n:"Neon",p:140,v:{c:"#19e3ff",g:"0 0 26px 5px #19e3ff"},sw:"#19e3ff"},
+ {id:"sh0",t:"shape",n:"Rounded",p:0,v:"34%",sw:"#9aa6d4",r:"34%"},
+ {id:"sh1",t:"shape",n:"Circle",p:70,v:"50%",sw:"#9aa6d4",r:"50%"},
+ {id:"sh2",t:"shape",n:"Square",p:70,v:"10%",sw:"#9aa6d4",r:"10%"},
+ {id:"hp",t:"pack",n:"3 free hints",p:120,qty:3,sw:"transparent",e:"💡"}
+];
+const GROUPS=[["bg","Backgrounds"],["frame","Sticker frames"],["shape","Sticker shapes"],["pack","Hints"]];
+const byId=id=>ITEMS.find(i=>i.id===id);
+const owned=it=>it.p===0||S.owned[it.id];
+
+function applyTheme(){
+  const b=document.body.style,r=document.documentElement.style;
+  const bg=byId(S.eq.bg),fr=byId(S.eq.frame),sh=byId(S.eq.shape);
+  ["--bg","--ink","--muted","--line","--field"].forEach(k=>b.removeProperty(k));
+  if(bg&&bg.v){b.setProperty("--bg",bg.v.bg);b.setProperty("--ink",bg.v.ink);b.setProperty("--muted",bg.v.muted);b.setProperty("--line",bg.v.line);b.setProperty("--field",bg.v.field)}
+  b.setProperty("--frame",fr?fr.v.c:"#fff");
+  b.setProperty("--glow",fr&&fr.v.g?fr.v.g:"0 0 0 2px rgba(24,34,71,.12)");
+  b.setProperty("--rad",sh?sh.v:"34%");
+}
+
+/* ---------- navigation ---------- */
+const screens={menu:$("menu"),game:$("game"),shop:$("shop"),album:$("album")};
+function go(name){
+  for(const k in screens)screens[k].hidden=k!==name;
+  window.scrollTo(0,0);
+  if(name==="menu"){popSticker($("msticker"));dailyLabel()}
+  if(name==="album")renderAlbum();
+  if(name==="shop"){$("smsg").textContent="";renderShop()}
+  if(name==="game")start();
+}
+$("bplay").onclick=()=>go("game");$("bshop").onclick=()=>go("shop");$("balbum").onclick=()=>go("album");$("bdaily").onclick=()=>claimDaily();
+$("gmenu").onclick=$("smenu").onclick=$("emenu").onclick=$("amenu").onclick=()=>go("menu");
+
+/* ---------- stickers ---------- */
+const S_=[["🐶","dog|puppy"],["🐱","cat|kitten"],["🐘","elephant"],["🦒","giraffe"],["🐧","penguin"],["🐙","octopus"],["🦋","butterfly"],["🐢","turtle|tortoise"],["🦁","lion"],["🐸","frog"],["🐝","bee"],["🦈","shark"],["🍎","apple"],["🍌","banana"],["🍕","pizza"],["🍔","burger|hamburger"],["🍓","strawberry"],["🍉","watermelon"],["🥑","avocado"],["🍩","donut|doughnut"],["🍦","ice cream|icecream"],["🌵","cactus"],["🌻","sunflower"],["🌈","rainbow"],["☀️","sun"],["🌙","moon"],["⭐","star"],["☁️","cloud"],["🔥","fire|flame"],["❄️","snowflake|snow"],["🚗","car"],["🚲","bicycle|bike"],["✈️","airplane|plane"],["🚀","rocket"],["🚂","train|locomotive"],["⚽","soccer ball|football|ball"],["🎸","guitar"],["🎹","piano|keyboard"],["📚","books|book"],["🔑","key"],["💡","light bulb|lightbulb|bulb"],["⏰","alarm clock|clock"],["🎁","gift|present"],["👑","crown"],["👻","ghost"],["🤖","robot"],["🏠","house|home"],["🎈","balloon"],["☂️","umbrella"],["🧲","magnet"],["🔭","telescope"],["🪁","kite"]].map(([e,a])=>({e,a:a.split("|"),main:a.split("|")[0]}));
+function popSticker(el,emoji){
+  el.style.setProperty("--r",(Math.random()*14-7).toFixed(1)+"deg");
+  el.className="stk";
+  el.textContent=emoji||S_[Math.floor(Math.random()*S_.length)].e;
+  void el.offsetWidth;el.classList.add("slap");
+}
+
+/* ---------- game ---------- */
+const N=10,st=$("sticker"),ans=$("ans"),blanks=$("blanks"),msg=$("msg"),top_=$("top");
+let order,i,score,hints,busy,earned,streak=0,newOnes=0;
+const norm=s=>s.toLowerCase().replace(/^(a|an|the)\s+/,"").replace(/[^a-z]/g,"");
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(){
+  order=shuffle([...S_]).slice(0,N);i=0;score=0;earned=0;streak=0;newOnes=0;
+  $("end").style.display="none";$("play").style.display="block";show();
+}
+function hintLabel(){$("hint").textContent=S.hints>0?`Hint · free ×${S.hints}`:"Hint · 50 🪙"}
+function pattern(){
+  const w=order[i].main;let shown=hints,out=[];
+  for(const ch of w){
+    if(ch===" "){out.push("\u00a0\u00a0");continue}
+    out.push(shown>0?ch.toUpperCase():"_");if(shown>0)shown--;
+  }
+  return out.join(" ");
+}
+function show(){
+  hints=0;busy=false;msg.textContent="";msg.className="";ans.value="";hintLabel();save();
+  top_.textContent=`Round ${i+1} of ${N} · Score ${score}`;
+  st.className="stk";st.style.setProperty("--r",(Math.random()*14-7).toFixed(1)+"deg");
+  st.textContent=order[i].e;void st.offsetWidth;st.classList.add("slap");
+  blanks.textContent=pattern();ans.focus({preventScroll:true});
+}
+function next(){
+  st.classList.remove("slap");st.classList.add("out");
+  setTimeout(()=>{if(screens.game.hidden)return;i++;if(i>=N)finish();else show()},260);
+}
+function check(){
+  if(busy)return;
+  const v=norm(ans.value);if(!v)return;
+  if(order[i].a.some(x=>norm(x)===v)){
+    busy=true;score+=1;streak++;const bonus=Math.min(streak-1,5);S.coins+=5+bonus;earned+=5+bonus;if(!S.album[order[i].main]){S.album[order[i].main]=1;newOnes++}save();
+    msg.className="ok";msg.textContent=bonus?`Streak ×${streak}! +${5+bonus} 🪙`:"Correct! +5 🪙";
+    top_.textContent=`Round ${i+1} of ${N} · Score ${score}`;
+    setTimeout(next,700);
+  }else{
+    ans.classList.remove("shake");void ans.offsetWidth;ans.classList.add("shake");
+    streak=0;msg.className="bad";msg.textContent="Not quite, try again";
+  }
+}
+function hint(){
+  if(busy)return;const len=order[i].main.replace(/ /g,"").length;
+  if(hints>=len-1)return;
+  if(S.hints>0)S.hints--;
+  else if(S.coins>=50)S.coins-=50;
+  else{msg.className="bad";msg.textContent="You need 50 🪙 for a hint";return}
+  hints++;blanks.textContent=pattern();msg.className="";msg.textContent="";hintLabel();save();
+  ans.focus({preventScroll:true});
+}
+function skip(){
+  if(busy)return;busy=true;streak=0;msg.className="bad";msg.textContent=`It was: ${order[i].main}`;setTimeout(next,1100);
+}
+function finish(){
+  $("play").style.display="none";blanks.textContent="";msg.textContent="";
+  st.className="stk";st.textContent="🏆";void st.offsetWidth;st.classList.add("slap");
+  $("fs").textContent=`${score} / ${N}`;$("earned").textContent=`+${earned} 🪙 earned`+(newOnes?` · ${newOnes} new in your album`:"");
+  $("end").style.display="flex";top_.textContent="Game over";
+}
+$("go").onclick=check;$("hint").onclick=hint;$("skip").onclick=skip;$("again").onclick=start;
+ans.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check()}});
+
+/* ---------- shop ---------- */
+function toast(t,cls){const m=$("smsg");m.textContent=t;m.className=cls||""}
+function renderShop(){
+  const body=$("shopbody");body.innerHTML="";
+  for(const [type,title] of GROUPS){
+    const h=document.createElement("h2");h.textContent=title;body.appendChild(h);
+    const g=document.createElement("div");g.className="grid";
+    ITEMS.filter(x=>x.t===type).forEach(it=>{
+      const d=document.createElement("div");const on=S.eq[it.t]===it.id;
+      d.className="item"+(on?" eq":"");
+      const sw=document.createElement("div");sw.className="sw";sw.style.background=it.sw;
+      sw.style.borderRadius=it.r||(it.t==="frame"?"34%":"14px");
+      if(it.t==="frame"){sw.style.background="var(--card)";sw.style.border=`6px solid ${it.v.c}`;if(it.v.g.includes("26px"))sw.style.boxShadow=it.v.g}
+      if(it.e)sw.textContent=it.e;
+      const n=document.createElement("div");n.className="n";n.textContent=it.n;
+      const s=document.createElement("div");s.className="s";
+      if(it.t==="pack")s.textContent=`You have ${S.hints}`;
+      const b=document.createElement("button");
+      if(it.t==="pack"){b.textContent=`Buy · ${it.p} 🪙`;if(S.coins<it.p)b.classList.add("dim")}
+      else if(owned(it)){b.textContent=on?"Equipped ✓":"Equip";b.classList.add("own")}
+      else{b.textContent=`${it.p} 🪙`;if(S.coins<it.p)b.classList.add("dim")}
+      b.onclick=()=>tap(it);
+      d.append(sw,n,s,b);g.appendChild(d);
+    });
+    body.appendChild(g);
+  }
+}
+function tap(it){
+  if(it.t==="pack"||!owned(it)){
+    if(S.coins<it.p){toast(`You need ${it.p-S.coins} more 🪙`,"bad");return}
+    S.coins-=it.p;
+    if(it.t==="pack"){S.hints+=it.qty;toast(`Bought ${it.n}!`,"ok")}
+    else{S.owned[it.id]=1;S.eq[it.t]=it.id;toast(`${it.n} unlocked and equipped!`,"ok")}
+  }else{S.eq[it.t]=it.id;toast(`${it.n} equipped`,"ok")}
+  save();applyTheme();renderShop();
+}
+
+/* ---------- daily gift & album ---------- */
+const today=()=>new Date().toDateString();
+function dailyLabel(){const b=$("bdaily"),done=S.daily===today();b.disabled=done;b.style.opacity=done?.6:1;b.textContent=done?"Gift claimed · back tomorrow":"🎁 Daily gift · +20 🪙"}
+function claimDaily(){if(S.daily===today())return;S.coins+=20;S.daily=today();save();dailyLabel()}
+function renderAlbum(){
+  const g=$("agrid");g.innerHTML="";let n=0;
+  S_.forEach(x=>{
+    const d=document.createElement("div"),got=S.album[x.main];
+    d.className="cell"+(got?"":" lock");
+    if(got){n++;d.innerHTML=`${x.e}<small>${x.main}</small>`}else d.textContent="?";
+    g.appendChild(d);
+  });
+  $("aprog").textContent=`${n} of ${S_.length} stickers collected`;
+}
+
+/* ---------- boot ---------- */
+applyTheme();save();go("menu");
+</script>
+</body>
+</html>
